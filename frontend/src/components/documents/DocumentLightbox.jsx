@@ -61,7 +61,7 @@ export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
   const save = () => (file.legacy ? downloadPrivateFile(file) : downloadDocument(ctx, file).catch(() => toast.error('Download failed')));
   const photo = isPhoto(file) && !file.gone;
   return createPortal(
-    <div className="fixed inset-0 z-[10050] flex flex-col bg-slate-950" data-testid="document-lightbox" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[10050] flex flex-col bg-slate-950" data-testid="document-lightbox" data-keep-dialog="" style={{ pointerEvents: 'auto' }} role="dialog" aria-modal="true">
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
         <div className="min-w-0">
           <p className="flex min-w-0 items-center gap-2 text-sm font-bold"><span className="truncate" data-testid="lightbox-file-name">{file.original_name || file.filename}</span>

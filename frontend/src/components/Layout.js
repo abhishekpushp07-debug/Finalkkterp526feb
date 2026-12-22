@@ -14,6 +14,7 @@ import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
 import { AlertSlot } from './alerts/AlertSlot';
 import { NavSearch } from './nav/NavSearch';
 import { SidebarBrand } from './nav/SidebarBrand';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { LayoutDashboard, FileText, Receipt, CreditCard, Wallet, CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X, Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck, Shield, ClipboardList, Copy, Warehouse, IndianRupee, BadgeIndianRupee, Table2, Power, Timer, PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole, Globe2, Truck, Forklift, PencilRuler, ScrollText, UserX } from 'lucide-react';
 import { signOutHere } from '../services/signOut';
 import { Button } from '../components/ui/button';
@@ -341,9 +342,9 @@ const Layout = () => {
     { title: 'FD & BG', items: visible(fdBgItems) }, { title: 'Settings', items: filteredSettingsItems },
     { title: 'Work Programme', items: visible(wpNavItems) },
   ];
+  usePageTitle(navGroups.flatMap(g => g.items), location.pathname);
 
   const isActive = (path) => {
-    // Exact match for report sub-routes to avoid multiple highlights
     if (path.startsWith('/reports/')) return location.pathname === path;
     if (path === '/reports') return location.pathname === '/reports';
     if (path.startsWith('/outstanding/')) return location.pathname === path;
@@ -355,7 +356,6 @@ const Layout = () => {
     return location.pathname.startsWith(path);
   };
 
-  // B5: Hover prefetch map — when hovering sidebar, prefetch that route chunk
   const prefetchMap = {
     '/ledgers': () => import(/* webpackChunkName: "ledger" */ '../pages/LedgersPage'),
     '/payments': () => import(/* webpackChunkName: "payments" */ '../pages/PaymentsPage'),

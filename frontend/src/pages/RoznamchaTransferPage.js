@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { todayIST } from '../utils/istDate';
 import { RejectedNote } from '../components/checking/CheckStatusBadge';
+import { TransferPhotos, saveTransferPhotos } from '../components/wallet/TransferPhotos';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -21,6 +22,7 @@ const RoznamchaTransferPage = () => {
   const [wallets, setWallets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [photos, setPhotos] = useState([]);
   const [form, setForm] = useState({
     from_wallet_id: '', to_wallet_id: '', amount: '',
     entry_date: todayIST(), narration: ''
@@ -50,14 +52,12 @@ const RoznamchaTransferPage = () => {
         navigate(`/roznamcha/ledger/${form.from_wallet_id}`);
         return;
       }
-      const res = await api.post('/api/roznamcha/transfer', {
-        ...form, amount: parseFloat(form.amount),
-      });
+      const res = await api.post('/api/roznamcha/transfer', { ...form, amount: parseFloat(form.amount) });
       toast.success(res.data.message);
-      setForm({ from_wallet_id: '', to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
-      // Refresh wallet balances
-      const r = await api.get('/api/roznamcha/wallets');
-      setWallets(r.data.wallets || []);
+      const sent = await saveTransferPhotos(res.data.entry_ids, photos);
+      if (sent?.failed) toast.warning(`${sent.success} photo save hui, ${sent.failed} nahi — wallet ledger se dobara jodiye`);
+      setForm({ from_wallet_id: '', to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' }); setPhotos([]);
+      const r = await api.get('/api/roznamcha/wallets'); setWallets(r.data.wallets || []);
     } catch (err) { toast.error(err.response?.data?.detail || 'Transfer failed'); }
     finally { setSubmitting(false); }
   };
@@ -81,7 +81,6 @@ const RoznamchaTransferPage = () => {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-          {/* From → To visual */}
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
             <div className="sm:col-span-2 min-w-0 relative">
               <label className="text-xs text-slate-500 block mb-1">From Wallet *</label>
@@ -117,6 +116,7 @@ const RoznamchaTransferPage = () => {
             <label className="text-xs text-slate-500 block mb-1">Note / Narration</label>
             <Input value={form.narration} onChange={e => setForm(f => ({ ...f, narration: e.target.value }))} placeholder="e.g. Cash given for site expenses" data-testid="transfer-narration" />
           </div>
+          <TransferPhotos editing={editing} files={photos} setFiles={setPhotos} />
           {editId && <div>
             <label className="text-xs text-slate-500 block mb-1">Correction reason {editing?.checked && <span className="text-red-600">*</span>}</label>
             <Input value={form.correction_reason || ''} onChange={e => setForm(f => ({ ...f, correction_reason: e.target.value }))} placeholder="Kya badla aur kyon" data-testid="transfer-correction-reason" />
@@ -137,7 +137,6 @@ const RoznamchaTransferPage = () => {
         </div>
       </form>
 
-      {/* Recent wallet balances */}
       {activeWallets.length > 0 && (
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <h3 className="text-sm font-semibold text-slate-700 mb-3">Wallet Balances</h3>

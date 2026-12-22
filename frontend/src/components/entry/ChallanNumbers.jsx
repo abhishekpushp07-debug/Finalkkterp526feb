@@ -54,9 +54,9 @@ export const VehicleNoField = ({ value, onChange, testId = 'vehicle-no' }) => (
 export const BillChallanLines = ({ lines, onChange }) => {
   const setLine = (index, field, value) => onChange(lines.map((line, i) => (i === index ? { ...line, [field]: value } : line)));
   return (
-    <div className="glass-card p-6" data-testid="bill-challans-section">
+    <div className="rounded-xl border border-slate-200 p-4 md:col-span-2" data-testid="bill-challans-section">
       <div className="mb-1 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-800">Challans</h2>
+        <h2 className="text-base font-semibold text-slate-800">Site Challan No</h2>
         <Button type="button" variant="outline" size="sm" data-testid="bill-challan-add" onClick={() => onChange([...lines, blankChallanRef()])}>
           <Plus className="mr-2 h-4 w-4" />Challan jodo
         </Button>
@@ -91,8 +91,8 @@ export const BillChallanLines = ({ lines, onChange }) => {
 export const BillSourceChallanLine = ({ line, onChange }) => {
   const set = (field, value) => onChange({ ...line, [field]: value });
   return (
-    <div className="glass-card p-6" data-testid="bill-source-challan-section">
-      <h2 className="text-lg font-semibold text-slate-800">Challans</h2>
+    <div className="rounded-xl border border-slate-200 p-4 md:col-span-2" data-testid="bill-source-challan-section">
+      <h2 className="text-base font-semibold text-slate-800">Site Challan No</h2>
       <p className="mb-4 text-xs text-slate-500">Yeh bill challan se bana hai. Number usi challan se aaye hain; zaroorat ho to yahan badal sakte hain. Challan par likha number nahi badlega.</p>
       <div className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-3">
         <div className="space-y-1">

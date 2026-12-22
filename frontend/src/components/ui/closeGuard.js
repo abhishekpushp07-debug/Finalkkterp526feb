@@ -10,7 +10,7 @@ export const useCloseGuard = (ref, { lockClose, onInteractOutside, onEscapeKeyDo
     if (typeof ref === "function") ref(node)
     else if (ref) ref.current = node
   }, [ref])
-  const held = () => lockClose || !!own.current?.querySelector(FIELDS)
+  const held = () => lockClose || !!own.current?.querySelector(FIELDS) || !!document.querySelector("[data-keep-dialog]")   // a photo opened over the popup keeps it
   return {
     ref: setRef,
     onInteractOutside: event => { onInteractOutside?.(event); if (held()) event.preventDefault() },

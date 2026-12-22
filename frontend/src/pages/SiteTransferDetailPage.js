@@ -11,6 +11,7 @@ import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { TransferEditPanel } from '../components/transfers/TransferEditPanel';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { CheckStatusBadge, RejectedNote } from '../components/checking/CheckStatusBadge';
+import { TransferRate } from '../components/transfers/TransferRate';
 
 export default function SiteTransferDetailPage() {
   const { id } = useParams();
@@ -76,13 +77,12 @@ export default function SiteTransferDetailPage() {
     <section data-testid="transfer-material-progress" className="divide-y divide-slate-200">
       {transfer.line_items.map((line, i) => <article key={i} className="py-5" data-testid={`transfer-material-${i}`}>
         <h2 className="break-words text-base font-semibold" data-testid={`transfer-material-name-${i}`}>{line.item_name} <span className="text-sm font-normal text-slate-500">({line.unit})</span></h2>
-        <dl className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {[[['requested', 'approved'].includes(transfer.status) ? 'Planned' : 'Sent', line.quantity], ["Accepted", line.received_quantity || 0], ["Returned", line.returned_quantity || 0], ["Pending", line.pending_quantity || 0], ["Disputed", line.disputed_quantity || 0], ["Value", formatCurrency(line.amount)]].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words text-sm font-semibold" data-testid={`transfer-${i}-${label.toLowerCase()}`}>{value}</dd></div>)}
+        <dl className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-7">
+          {[[['requested', 'approved'].includes(transfer.status) ? 'Planned' : 'Sent', line.quantity], ["Accepted", line.received_quantity || 0], ["Returned", line.returned_quantity || 0], ["Pending", line.pending_quantity || 0], ["Disputed", line.disputed_quantity || 0], ["Rate", <TransferRate line={line} testId={`transfer-${i}-rate-value`} />], ["Value", formatCurrency(line.amount)]].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words text-sm font-semibold" data-testid={`transfer-${i}-${label.toLowerCase()}`}>{value}</dd></div>)}
         </dl>
       </article>)}
     </section>
-    <div className="flex flex-wrap gap-4 border-t border-slate-200 pt-5">
-      {transfer.challan_id && <Link className="text-sm font-medium text-teal-700 underline" to={`/challans/${transfer.challan_id}`} data-testid="transfer-source-challan-link">Dispatch challan</Link>}
+    <div className="flex flex-wrap gap-4 border-t border-slate-200 pt-5">{transfer.challan_id && <Link className="text-sm font-medium text-teal-700 underline" to={`/challans/${transfer.challan_id}`} data-testid="transfer-source-challan-link">Dispatch challan</Link>}
       {transfer.bill_id && <Link className="text-sm font-medium text-teal-700 underline" to={`/bills/${transfer.bill_id}`} data-testid="transfer-legacy-voucher-link">Legacy internal voucher</Link>}
     </div>
     {[...(transfer.receipts || []), ...(transfer.returns || [])].length > 0 && <section className="space-y-3" data-testid="transfer-movement-history"><h2 className="text-lg font-semibold">Movement history</h2>

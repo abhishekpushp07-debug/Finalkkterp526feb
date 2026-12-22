@@ -335,7 +335,7 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
 
     return {
         "message": "Transfer successful",
-        "transfer_id": transfer_id,
+        "transfer_id": transfer_id, "entry_ids": [debit_entry["id"], credit_entry["id"]],
         "source_balance": await balance_or_none(user, src, src_bal),
         "destination_balance": await balance_or_none(user, dst, dst_bal),
     }
@@ -357,7 +357,7 @@ async def read_transfer(transfer_id: str, user: dict = Depends(get_current_user)
     return {"transfer": {"transfer_id": transfer_id, "entry_no": debit.get("entry_no"), "from_wallet_id": debit["wallet_id"], "to_wallet_id": credit["wallet_id"],
             "amount": debit["amount"], "entry_date": debit["entry_date"], "narration": "" if note == f"Transfer to {credit['wallet_name']}" else note,
             "checked": "checked" in (debit.get("checked_status"), credit.get("checked_status")),
-            "statuses": [debit.get("checked_status"), credit.get("checked_status")]}}
+            "statuses": [debit.get("checked_status"), credit.get("checked_status")], "entry_ids": [debit["id"], credit["id"]]}}
 
 
 @router.put("/transfer/{transfer_id}")

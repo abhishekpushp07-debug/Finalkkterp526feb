@@ -12677,13 +12677,6 @@
     "line": 207,
     "code": "onChange={(v) => setForm({ ...form, base_unit_id: v === 'none' ? '' : v })}"
   },
-  "pages/ChallanFormPage.js:ChallanFormPage:Select:b4cbd4357c3b": {
-    "action": "local",
-    "file": "pages/ChallanFormPage.js",
-    "owner": "ChallanFormPage",
-    "line": 332,
-    "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v }))}"
-  },
   "components/masters/ItemIdentity.jsx:OutsideLinesAlert:Button:e21f247ff456": {
     "permission": "masters.party.edit",
     "file": "components/masters/ItemIdentity.jsx",
@@ -21822,5 +21815,12 @@
     "owner": "BillsPage",
     "line": 238,
     "code": "onChange={v => setFilters(f => ({ ...f, bill_types: v, party_id: '' }))}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:Select:7bce9692f1fd": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 285,
+    "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v, line_items: v === prev.site_id ? prev.line_items : prev.line_items.map(l => ({ ...l, wp_stage_id: '' })) }))}"
   }
 }

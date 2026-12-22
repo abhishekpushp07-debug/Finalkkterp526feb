@@ -498,7 +498,6 @@ const SiteTransferFormPage = () => {
                 </div>
               )}
 
-              {/* Row 3: Rate & Valuation */}
               {li.item_name && (
                 <div className="grid grid-cols-12 gap-2 items-end border-t border-slate-200 pt-3">
                   <div className="col-span-6 sm:col-span-2">
@@ -532,6 +531,7 @@ const SiteTransferFormPage = () => {
                     <label className="text-xs text-slate-500 block mb-1">Internal reference rate</label>
                     <Input type="number" value={li.final_rate || ''} onChange={e => updateLine(idx, 'final_rate', parseFloat(e.target.value) || 0)}
                       className="font-semibold border-teal-300" data-testid={`final-rate-${idx}`} />
+                    {li.carrying_rate_estimate > 0 && <p className="mt-0.5 text-[10px] text-amber-700" data-testid={`book-rate-${idx}`}>Dispatch par stock ka average rate lagega: {formatRate(li.carrying_rate_estimate)}</p>}
                   </div>
                   <div className="col-span-4 sm:col-span-2">
                     <label className="text-xs text-slate-500 block mb-1">Amount</label>

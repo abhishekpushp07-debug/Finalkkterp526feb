@@ -37,6 +37,7 @@ from access_control.service import _none
 from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, attach_bill_refs, search_filter
 from list_filters import one_or_many, payment_search
 from text_search import kharch_search
+from transfer_challans import name_transfers
 from late_entry import mark_late
 
 
@@ -224,7 +225,7 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     for challan in challans:
         challan["site_name"] = site_map.get(challan.get("site_id"))
         if challan.get("party_id"): challan["party_name"] = party_map.get(challan["party_id"])
-    return {"challans": challans, **meta}
+    return {"challans": await name_transfers(user["company_id"], challans), **meta}
 
 @router.get("/challans/{challan_id}")
 async def get_challan(challan_id: str, user: dict = Depends(require_permission("challan_view"))):
@@ -240,7 +241,7 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
     if challan.get("party_id"):
         party = await db.parties.find_one({"id": challan["party_id"], "company_id": user["company_id"]}, {"_id": 0})
         challan["party_name"] = party["name"] if party else None
-    return {"challan": challan}
+    return {"challan": (await name_transfers(user["company_id"], [challan]))[0]}
 
 def supplier_only(party_type):
     """Phase 2.2 (owner 2026-12-07): challan sirf Supplier ka; contractor and other types use their own forms."""
@@ -372,7 +373,6 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     update_data["correction_reason"] = reason
     await apply_receipt_change(user["company_id"], before, {**before, **update_data})
     await db.challans.update_one({"id": challan_id}, {"$set": update_data})
-    # Edit resets checking — operator must re-verify the corrected challan
     await db.challans.update_one({"id": challan_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
     await sync_stock_receipt(user["company_id"], "challan", challan_id, {**before, **update_data}, user["id"])
     await create_audit_log(user["company_id"], "challan", challan_id, "update", user["id"], user["name"], before, {**before, **update_data})

@@ -384,6 +384,10 @@ const BillFormPage = () => {
               />
             </div>
 
+            {fromChallan ? (formData.challan_refs?.[0]
+              ? <BillSourceChallanLine line={formData.challan_refs[0]} onChange={line => setFormData(prev => ({ ...prev, challan_refs: [line] }))} />
+              : null
+            ) : <BillChallanLines lines={formData.challan_refs || []} onChange={lines => setFormData(prev => ({ ...prev, challan_refs: lines }))} />}
             <div className="space-y-2">
               <Label htmlFor="bill-supplier-invoice-no">Supplier invoice no <span className="text-xs font-normal text-slate-400">(optional)</span></Label>
               <Input
@@ -432,10 +436,6 @@ const BillFormPage = () => {
           </div>
         </div>
 
-        {fromChallan ? (formData.challan_refs?.[0]
-          ? <BillSourceChallanLine line={formData.challan_refs[0]} onChange={line => setFormData(prev => ({ ...prev, challan_refs: [line] }))} />
-          : null
-        ) : <BillChallanLines lines={formData.challan_refs || []} onChange={lines => setFormData(prev => ({ ...prev, challan_refs: lines }))} />}
 
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">

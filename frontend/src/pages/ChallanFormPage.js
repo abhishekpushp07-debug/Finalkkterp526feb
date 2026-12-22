@@ -282,7 +282,7 @@ const ChallanFormPage = () => {
 
             <div className="space-y-2">
               <Label>Site *</Label>
-              <Select value={formData.site_id || ''} disabled={isEdit} onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v }))}>
+              <Select value={formData.site_id || ''} onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v, line_items: v === prev.site_id ? prev.line_items : prev.line_items.map(l => ({ ...l, wp_stage_id: '' })) }))}>
                 <SelectTrigger data-testid="challan-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
