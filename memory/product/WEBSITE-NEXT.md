@@ -12,13 +12,13 @@ Checked live on 20 Dec 2026 (~10:13–10:25 UTC, guide 5.6.0, `21-JAWAB-5.6.md` 
 - Check everything (job, read-only): ST7301 147 / 147 done in 31 s, WA2606 147 / 147 done in 6 s, both `ok: true`; the not-ok lines are all "nothing to compare". CROSS-REPORT (ST7301, refreshed): 54 shared figures, 11 differ — the same 11 as before, each explained earlier.
 
 ## New
-- **NC-25 · a "from the start" target still says 1900** · priority: medium
+- **NC-25 · a "from the start" target still says 1900** · priority: medium · **RESOLVED (live, 21 Dec, F-89)**: `register.daily-kharch` and `bank-book` now send `applied.period.text` "Shuru se – 21 Dec 2026" (kind / from / to unchanged, from 1900-01-01), and the app shows it as sent. Left over: `p2.commission-cost` still sends "1900-01-01 → 2026-12-21"; the app's 1900 guard shows "Shuru se – 21 Dec 2026" there (no 1900 on screen).
   - report A: `expense.summary` (period text "All recorded history → 2026-12-20") › opens with `date_from: "1900-01-01"`
   - report B: `register.daily-kharch` answers `applied.period.text` = "01 Jan 1900 to 20 Dec 2026"; `p2.commission-cost` answers "1900-01-01 → 2026-12-20"
   - figures: 3.0 = 3.0 · 7,290 = 7,290 (no figure differs) · difference: only the period words
   - dates: start → 20 Dec 2026 · live-confirmed: 20 Dec 2026
   - ask: when `date_from` is the 1900 marker, send the source's words ("All recorded history → 20 Dec 2026") in `applied.period.text`; the phone already shows "Shuru se – 20 Dec 2026" meanwhile
-- **NC-26 · Lender Statements: Repaid sign differs between lines and tiles** (WA2606) · priority: low
+- **NC-26 · Lender Statements: Repaid sign differs between lines and tiles** (WA2606) · priority: low · **RESOLVED (live, 21 Dec, F-89)**: tile "Principal repaid" −8,960.00 (the app shows −₹8,960.00 in rose); "Interest paid" 0.00; note "Minus = paid off (reduces what you owe)…" shown.
   - report A: `lender-statements` table "Loans" › column `repaid` = −1,000.00 on `LOAN00001/2026-27` (its `check` says "Ties": 0 + 1,000 + (−1,000) = 0)
   - report B: same answer › tile "Principal repaid" = 8,960.00 (positive); "Closing owed" 26,072.39 = 0 + 35,000 − 8,960 + 32.39 (interest this month)
   - figures: line sign − vs tile sign + · difference: sign only

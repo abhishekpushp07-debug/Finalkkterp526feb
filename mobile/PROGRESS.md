@@ -1705,3 +1705,9 @@ Phones (07:35): ST7301 `[]`, WA2606 `[]`, TE3200 `[]`.
 - Snapshot refreshed read-only (FORCE, SINCE 08:50): ST7301 owner-core 316 fresh answers (non-200 only the known 3: quick.people.transactions 400, roznamcha-categories 404, /home 404); WA2606 48 fresh (known /home and roznamcha 404).
 - WEBSITE-NEXT: no new item (R-BUG-646 noted). Lint 2 (same); app code unchanged (one new test script).
 - END: `end77.py --sign-out` → ST7301, WA2606, TE3200 phones [] / pins [] (all 200); 3 sign-outs 200.
+
+## F-89 — live NC-25 / NC-26 (21 Dec, ≤15 min)
+- NC-25: the website's own answers for `register.daily-kharch` and `bank-book` (date_from 1900-01-01) now say `applied.period.text` "Shuru se – 21 Dec 2026" (kind range, from / to unchanged). The app header shows "Shuru se – 21 Dec 2026", and there is no "1900" on screen. `periodLine` already prefers the website text when it has no 1900. The 1900 guard (header fallback + filter From "Shuru se") is kept. `p2.commission-cost` still sends "1900-01-01 → 2026-12-21"; the guard shows "Shuru se – 21 Dec 2026" (noted in WEBSITE-NEXT).
+- NC-26 (WA2606 lender-statements): API tile Principal repaid −8,960.0, Interest paid 0. The app shows −₹8,960.00 in rose ink and ₹0.00. The note "Minus = paid off (reduces what you owe)…" is shown.
+- Live harness on register.daily-kharch, bank-book, lender-statements, expense.summary, p2.commission-cost: 1,088 values, **0 differ**, 17 / 17 sheets, WRITES [] BLOCKED []. Units 255 / 255. Lint 2 (same). No app code changed (test script `scripts/p89/live89.py`).
+- END: end77 --sign-out → ST7301 / WA2606 / TE3200 phones [] pins [], 3 sign-outs 200.
